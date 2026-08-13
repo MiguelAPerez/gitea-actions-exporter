@@ -1,0 +1,15 @@
+{
+  "workflow_runs": [
+    {
+      "id": 42,
+      "status": "completed",
+      "conclusion": "failure",
+      "event": "pull_request",
+      "repository": { "full_name": "acme/sample" },
+      "workflow_id": "build.yml",
+      "started_at": "2026-01-02T10:00:00Z",
+      "completed_at": "2026-01-02T10:10:00Z"
+    }
+  ],
+  "total_count": 1
+}
