@@ -53,6 +53,14 @@ docker run --rm -p 9465:9465 \
   gitea-actions-exporter:local
 ```
 
+Published images are on GitHub Container Registry:
+
+```bash
+docker pull ghcr.io/<owner>/gitea-actions-exporter:latest
+```
+
+Create a release by pushing a version tag (for example `v0.1.0`). That triggers the Release workflow, which publishes the image and creates a GitHub release.
+
 ## Prometheus
 
 Scrape the exporter on `/metrics` (default port `9465`). Example scrape config:
