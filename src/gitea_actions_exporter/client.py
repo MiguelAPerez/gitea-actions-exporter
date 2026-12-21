@@ -69,10 +69,14 @@ class GiteaClient:
         page: int = 1,
         limit: int = 50,
         status: str | None = None,
+        newest_first: bool = False,
     ) -> tuple[list[dict], int | None]:
         params: dict[str, Any] = {"page": page, "limit": limit}
         if status:
             params["status"] = status
+        if newest_first:
+            params["sort"] = "id"
+            params["order"] = "desc"
         data = self._get("/api/v1/admin/actions/jobs", params=params)
         return _items(data, "jobs"), _total_count(data)
 
@@ -148,6 +152,21 @@ def workflow_name(run: dict) -> str:
     if "/" in path:
         return path.rsplit("/", 1)[-1]
     return path or "unknown"
+
+
+def job_started_at(job: dict) -> float | None:
+    started = parse_timestamp(job.get("started_at"))
+    # Gitea reports 1970 for a job that has not started.
+    if started is None or started.year < 2001:
+        return None
+    return started.timestamp()
+
+
+def job_runs_on(job: dict) -> str:
+    labels = job.get("labels")
+    if not isinstance(labels, list):
+        return "unknown"
+    return ",".join(sorted(str(label) for label in labels if label)) or "unknown"
 
 
 def runner_labels(runner: dict) -> str:

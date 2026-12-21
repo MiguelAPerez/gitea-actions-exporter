@@ -11,6 +11,9 @@ Polls the Gitea Admin API and exposes metrics for dashboards and alerting.
 | `gitea_actions_runs_active` | gauge | Runs in progress |
 | `gitea_actions_runs_queued` | gauge | Queued + waiting runs |
 | `gitea_actions_jobs_active` | gauge | Jobs in progress |
+| `gitea_actions_jobs_queued{runs_on}` | gauge | Jobs waiting for a free runner (not jobs held back by `needs`) |
+| `gitea_actions_job_oldest_wait_seconds{runs_on}` | gauge | Longest current wait |
+| `gitea_actions_job_queue_wait_seconds{runs_on}` | histogram | Wait before a job started, accurate to one poll interval |
 | `gitea_actions_runners_online` | gauge | Online runners |
 | `gitea_actions_runners_busy` | gauge | Busy runners |
 | `gitea_actions_runner_online{runner,labels}` | gauge | Per-runner online state |
@@ -29,6 +32,13 @@ Polls the Gitea Admin API and exposes metrics for dashboards and alerting.
 | `GITEA_ACTIONS_EXPORTER_POLL_INTERVAL` | `60` | Seconds between API polls |
 | `GITEA_ACTIONS_EXPORTER_RUN_PAGES` | `3` | Recent run pages scanned per scrape |
 | `GITEA_ACTIONS_EXPORTER_RUN_PAGE_SIZE` | `50` | Runs per page |
+
+### Token
+
+Use a token from a site admin account with the `read:admin` scope and access to
+**all** repositories. Gitea 28.3+ answers `403 this endpoint is not available for
+public-only tokens` when the token is limited to public repositories, and every
+metric then stops updating (`gitea_actions_exporter_scrape_success` is 0).
 
 ## Local development
 

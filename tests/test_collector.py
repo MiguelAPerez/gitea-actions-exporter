@@ -23,7 +23,22 @@ def settings() -> Settings:
     )
 
 
+def _register_queue_mocks(base_url: str) -> None:
+    for params in (
+        {"page": "1", "limit": "50", "status": "queued"},
+        {"page": "1", "limit": "50", "status": "in_progress"},
+        {"page": "1", "limit": "50", "sort": "id", "order": "desc"},
+    ):
+        responses.add(
+            responses.GET,
+            f"{base_url}/api/v1/admin/actions/jobs",
+            json={"jobs": [], "total_count": 0},
+            match=[responses.matchers.query_param_matcher(params)],
+        )
+
+
 def _register_base_mocks(base_url: str) -> None:
+    _register_queue_mocks(base_url)
     responses.add(
         responses.GET,
         f"{base_url}/api/v1/admin/actions/runners",
@@ -180,6 +195,7 @@ def _register_runners(base_url: str, runners: list[dict]) -> None:
 
 
 def _register_recent_runs(base_url: str) -> None:
+    _register_queue_mocks(base_url)
     responses.add(
         responses.GET,
         f"{base_url}/api/v1/admin/actions/runs",

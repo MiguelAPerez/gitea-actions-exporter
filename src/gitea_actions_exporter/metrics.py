@@ -27,6 +27,22 @@ JOBS_ACTIVE = Gauge(
     "gitea_actions_jobs_active",
     "Workflow jobs currently in progress",
 )
+JOBS_QUEUED = Gauge(
+    "gitea_actions_jobs_queued",
+    "Jobs waiting for a free runner (excludes jobs held back by needs)",
+    ["runs_on"],
+)
+JOB_OLDEST_WAIT_SECONDS = Gauge(
+    "gitea_actions_job_oldest_wait_seconds",
+    "How long the longest-waiting queued job has waited so far",
+    ["runs_on"],
+)
+JOB_QUEUE_WAIT_SECONDS = Histogram(
+    "gitea_actions_job_queue_wait_seconds",
+    "Time a job waited for a free runner before it started",
+    ["runs_on"],
+    buckets=(60, 120, 300, 600, 900, 1200, 1800, 2700, 3600, 5400, 7200),
+)
 RUNNERS_ONLINE = Gauge(
     "gitea_actions_runners_online",
     "Registered Gitea Actions runners that are online",
